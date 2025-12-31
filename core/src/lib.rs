@@ -1,14 +1,17 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
+pub struct Core {}
+
+impl Default for Core {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+impl Core {
+    pub fn new() -> Self {
+        Core {}
+    }
 
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
+    pub fn get_value() -> Result<u32, String> {
+        Ok(32)
     }
 }
