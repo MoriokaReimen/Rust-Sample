@@ -1,5 +1,5 @@
 use eframe::egui;
-use tracing::{info, error};
+use tracing::info;
 
 pub struct Gui {
     core: core::Core,

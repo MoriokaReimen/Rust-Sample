@@ -1,14 +1,32 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
+use reqwest::Client;
+use serde_derive::{Deserialize, Serialize};
+use std::sync::mpsc::Sender;
+use tracing::info;
+
+#[derive(Deserialize, Serialize)]
+struct HttpbinJson {
+    json: Body,
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[derive(Deserialize, Serialize)]
+struct Body {
+    incr: u32,
+}
 
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
+pub async fn send_req(incr: u32, tx: Sender<u32>) {
+    info!("Send Request");
+    // Send a request with an increment value.
+    let body: HttpbinJson = Client::default()
+        .post("https://httpbin.org/anything")
+        .json(&Body { incr })
+        .send()
+        .await
+        .expect("Unable to send request")
+        .json()
+        .await
+        .expect("Unable to parse response");
+
+    // After parsing the response, notify the Gui thread of the increment value.
+    info!("Receive Response");
+    let _ = tx.send(body.json.incr);
 }
